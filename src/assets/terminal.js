@@ -1,23 +1,41 @@
 const commands = ['help', 'home', 'ls', 'tree', 'cd', 'pwd', 'cat', 'grep', 'open', 'about', 'links', 'whoami', 'history', 'clear'];
 
-export function parseCommand(line) {
+function tokenizeCommand(line) {
   const words = [];
-  let word = '', quote = '', started = false;
-  for (const char of line.trim()) {
+  let value = '', quote = '', start = -1;
+  for (let index = 0; index < line.length; index++) {
+    const char = line[index];
     if (quote) {
       if (char === quote) quote = '';
-      else word += char;
-    } else if (char === '"' || char === "'") {
-      quote = char;
-      started = true;
+      else value += char;
     } else if (/\s/.test(char)) {
-      if (started) { words.push(word); word = ''; started = false; }
-    } else { word += char; started = true; }
+      if (start >= 0) words.push({ value, start });
+      value = '';
+      start = -1;
+    } else {
+      if (start < 0) start = index;
+      if (char === '"' || char === "'") quote = char;
+      else value += char;
+    }
   }
-  if (quote) throw new Error('따옴표를 닫아 주세요. 예: grep "OP-TEE"');
-  if (started) words.push(word);
-  return words;
+  const last = { value, start: start < 0 ? line.length : start };
+  if (start >= 0) words.push(last);
+  return { words, quote, last };
 }
+
+export function parseCommand(line) {
+  const { words, quote } = tokenizeCommand(line);
+  if (quote) throw new Error('따옴표를 닫아 주세요. 예: grep "OP-TEE"');
+  return words.map(word => word.value);
+}
+
+function quoteArgument(value) {
+  if (!/[\s'"]/.test(value)) return value;
+  if (!value.includes('"')) return `"${value}"`;
+  return `'${value.replaceAll("'", "'\"'\"'")}'`;
+}
+
+const openCommand = file => `open ${quoteArgument(file.path)}`;
 
 export function resolvePath(value, cwd = '/') {
   const path = value === '~' || value.startsWith('~/') ? value.replace(/^~/, '/') : value;
@@ -26,21 +44,26 @@ export function resolvePath(value, cwd = '/') {
     if (part === '..') parts.pop();
     else if (part && part !== '.') parts.push(part);
   }
-  return '/' + parts.join('/');
+  return '/' + parts.join('/').normalize('NFC');
 }
 
 export function createFilesystem(posts, categories, profile = {}) {
   const directories = new Map(categories.map(category => [category.id, category.name]));
   const files = new Map();
+  const aliases = new Map();
   for (const post of posts) {
     if ((post.categoryId && !directories.has(post.categoryId)) || !post.url.startsWith('/posts/')) throw new Error('글 목록의 경로를 확인해 주세요.');
-    const name = post.url.replace(/^\/posts\//, '').replace(/\/$/, '').replaceAll('/', '-') + '.md';
-    const path = post.categoryId ? `/${post.categoryId}/${name}` : `/${name}`;
-    if (files.has(path)) throw new Error(`중복된 글 경로: ${path}`);
+    const directory = post.categoryId ? `/${post.categoryId}/` : '/';
+    const title = post.title.normalize('NFC').trim().replace(/\s+/g, ' ').replaceAll('/', '／');
+    let name = `${title}.md`;
+    for (let number = 2; files.has(directory + name); number++) name = `${title} (${number}).md`;
+    const path = directory + name;
     files.set(path, { ...post, name, path });
+    const oldName = post.url.slice('/posts/'.length).replace(/\/$/, '').replaceAll('/', '-') + '.md';
+    aliases.set(directory + oldName.normalize('NFC'), path);
   }
   const documents = new Map([['/about.txt', { path: '/about.txt', name: 'about.txt', title: '정명섭 — 소개', url: '/about/' }]]);
-  return { directories, files, documents, profile, cwd: '/', previous: '/', history: [] };
+  return { directories, files, aliases, documents, profile, cwd: '/', previous: '/', history: [] };
 }
 
 export function routeForPath(pathname, state) {
@@ -51,7 +74,7 @@ export function routeForPath(pathname, state) {
   const path = normalize(pathname);
   if (path === '/') return { cwd: '/', command: 'ls' };
   for (const file of [...state.files.values(), ...state.documents.values()]) {
-    if (normalize(file.url) === path) return { cwd: file.categoryId ? '/' + file.categoryId : '/', command: `open ${file.path}` };
+    if (normalize(file.url) === path) return { cwd: file.categoryId ? '/' + file.categoryId : '/', command: openCommand(file) };
   }
   const category = path.match(/^\/categories\/(.+)$/)?.[1];
   if (state.directories.has(category)) return { cwd: '/' + category, command: 'ls' };
@@ -64,17 +87,17 @@ function childDirectories(path, state) {
 }
 
 export function completeCommand(line, state) {
-  const boundary = line.lastIndexOf(' ') + 1;
-  const prefix = line.slice(0, boundary), token = line.slice(boundary);
+  const { words, last } = tokenizeCommand(line);
+  const prefix = line.slice(0, last.start), token = last.value;
   let candidates;
-  if (!boundary) candidates = commands.filter(command => command.startsWith(token));
+  if (!words.length || words[0] === last) candidates = commands.filter(command => command.startsWith(token));
   else {
     const slash = token.lastIndexOf('/') + 1;
     const parent = resolvePath(token.slice(0, slash) || '.', state.cwd);
     const fragment = token.slice(slash);
     const prefixLength = parent === '/' ? 0 : parent.length;
     const names = childDirectories(parent, state).map(([id]) => id.slice(prefixLength) + '/');
-    if (line.split(' ')[0] !== 'cd') {
+    if (words[0].value !== 'cd') {
       for (const file of state.files.values()) if (file.categoryId === parent.slice(1)) names.push(file.name);
       if (parent === '/') names.push(...[...state.documents.values()].map(file => file.name));
     }
@@ -83,18 +106,25 @@ export function completeCommand(line, state) {
   if (!candidates.length) return { value: line, candidates };
   let common = candidates[0];
   while (!candidates.every(candidate => candidate.startsWith(common))) common = common.slice(0, -1);
-  return { value: prefix + common + (candidates.length === 1 && !common.endsWith('/') ? ' ' : ''), candidates };
+  return { value: prefix + quoteArgument(common) + (candidates.length === 1 && !common.endsWith('/') ? ' ' : ''), candidates };
 }
 
 export function runCommand(line, state) {
   const [command, ...args] = parseCommand(line);
   const lines = [];
   const say = (text, kind = '') => lines.push({ text, kind });
-  const path = resolvePath(args[0] || '.', state.cwd);
+  const lookupPath = value => {
+    const path = resolvePath(value, state.cwd);
+    return state.files.has(path) ? path : state.aliases.get(path) ?? path;
+  };
+  const path = lookupPath(args[0] || '.');
   const isDirectory = value => value === '/' || state.directories.has(value.slice(1));
   const countPosts = id => [...state.files.values()].filter(file => file.categoryId === id || file.categoryId.startsWith(id + '/')).length;
   const fileRows = (files, fullPath = false) => {
-    for (const file of files) lines.push({ text: fullPath ? file.path.slice(1) : file.name, detail: file.title, command: `open ${file.path}` });
+    for (const file of files) {
+      const detail = state.documents.has(file.path) ? file.title : '';
+      lines.push({ text: fullPath ? file.path.slice(1) : file.name, detail, command: openCommand(file) });
+    }
   };
   const fileAt = value => {
     const file = state.files.get(value) || state.documents.get(value);
@@ -115,7 +145,7 @@ export function runCommand(line, state) {
       return { ...runCommand('ls', state), home: true, location: '/' };
     case 'pwd': say(state.cwd); break;
     case 'ls': {
-      const target = resolvePath(args.find(arg => !['-l', '-a', '-la', '-al'].includes(arg)) || '.', state.cwd);
+      const target = lookupPath(args.find(arg => !['-l', '-a', '-la', '-al'].includes(arg)) || '.');
       if (state.files.has(target) || state.documents.has(target)) fileRows([fileAt(target)]);
       else if (!isDirectory(target)) throw new Error(`${target}: 디렉터리를 찾을 수 없습니다.`);
       else {
@@ -155,12 +185,12 @@ export function runCommand(line, state) {
       const file = fileAt(path);
       say(file.title, 'heading');
       if (file.date) say([file.date, file.category].filter(Boolean).join(' · '), 'muted');
-      if (command === 'cat') lines.push({ text: `open ${file.path}  ← 이미지·서식 포함`, command: `open ${file.path}` });
+      if (command === 'cat') lines.push({ text: `${openCommand(file)}  ← 이미지·서식 포함`, command: openCommand(file) });
       return { read: file, mode: command === 'cat' ? 'text' : 'rich', lines, ...(command === 'open' ? { location: file.url } : {}) };
     }
     case 'grep': {
       if (!args[0] || args.length > 2) throw new Error('사용법: grep <검색어> [경로] — 띄어쓰기는 따옴표로 묶어 주세요.');
-      const scope = args[1] ? resolvePath(args[1], state.cwd) : state.cwd;
+      const scope = args[1] ? lookupPath(args[1]) : state.cwd;
       if (!isDirectory(scope) && !state.files.has(scope)) throw new Error(`${scope}: 경로를 찾을 수 없습니다.`);
       const query = args[0].toLocaleLowerCase();
       const found = [...state.files.values()].filter(file => (scope === '/' || file.path === scope || file.path.startsWith(scope + '/')) && `${file.title} ${file.text}`.toLocaleLowerCase().includes(query));
