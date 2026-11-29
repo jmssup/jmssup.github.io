@@ -6,13 +6,16 @@ const posts = JSON.parse(await readFile('_site/search.json', 'utf8'));
 const categories = JSON.parse(await readFile('src/_data/categories.json', 'utf8'));
 const state = createFilesystem(posts, categories);
 const topics = categories.filter(category => !category.id.includes('/'));
+const sample = createFilesystem([{
+  title: 'OP-TEE', text: 'OP-TEE', categoryId: 'development/embedded', url: '/posts/tistory/147/',
+}], categories);
 assert.equal(state.files.size, posts.length);
-assert.equal(runCommand('ls', state).lines.length, topics.length + 1);
+assert.equal(runCommand('ls', state).lines.length, topics.length + 1 + posts.filter(post => !post.categoryId).length);
 assert.equal(state.directories.size, categories.length);
 assert.deepEqual(runCommand('ls', state).lines.slice(0,topics.length).map(line=>line.text), topics.map(c=>c.id + '/'));
 assert.deepEqual(routeForPath('/', state), { cwd: '/', command: 'ls' });
 assert.deepEqual(routeForPath('/categories/security/pwnable/', state), { cwd: '/security/pwnable', command: 'ls' });
-assert.deepEqual(routeForPath('/posts/tistory/147/', state), { cwd: '/development/embedded', command: 'open /development/embedded/tistory-147.md' });
+assert.deepEqual(routeForPath('/posts/tistory/147/', sample), { cwd: '/development/embedded', command: 'open /development/embedded/tistory-147.md' });
 assert.deepEqual(routeForPath('/about/', state), { cwd: '/', command: 'open /about.txt' });
 assert.equal(routeForPath('/unknown/', state), null);
 for (const file of state.files.values()) {
@@ -21,15 +24,19 @@ for (const file of state.files.values()) {
 for (const category of categories) {
   const listing = runCommand('ls /' + category.id, state).lines;
   const children = categories.filter(c => c.id.startsWith(category.id + '/') && c.id.split('/').length === category.id.split('/').length + 1);
-  assert.equal(listing.length, children.length + posts.filter(p=>p.categoryId===category.id).length);
+  const entries = children.length + posts.filter(post => post.categoryId === category.id).length;
+  assert.equal(listing.length, entries || 1);
+  if (!entries) assert.match(listing[0].text, /아직 기록/);
   for (const child of children) {
     const row = listing.find(line=>line.command===`ls /${child.id}`);
     const count = posts.filter(p=>p.categoryId===child.id || p.categoryId.startsWith(child.id + '/')).length;
     assert.equal(row.detail, `${child.name} · ${count}개의 기록`);
   }
 }
-const korean = createFilesystem([{ ...posts[0], url: '/posts/소유권/' }], categories);
-assert.equal(routeForPath('/posts/%EC%86%8C%EC%9C%A0%EA%B6%8C/', korean).command, 'open /development/embedded/소유권.md');
+const korean = createFilesystem([{ title: '소유권', categoryId: '', url: '/posts/소유권/' }], categories);
+assert.equal(routeForPath('/posts/%EC%86%8C%EC%9C%A0%EA%B6%8C/', korean).command, 'open /소유권.md');
+assert(runCommand('ls', korean).lines.some(line => line.command === 'open /소유권.md'));
+assert.equal(completeCommand('open 소', korean).value, 'open 소유권.md ');
 assert.deepEqual(parseCommand('grep "hello world" /development'), ['grep', 'hello world', '/development']);
 assert.throws(() => parseCommand('grep "unclosed'), /따옴표/);
 assert.equal(resolvePath('../../../../security', '/development/embedded'), '/security');
@@ -40,21 +47,22 @@ assert.equal(completeCommand('tr', state).value, 'tree ');
 assert.equal(completeCommand('cd dev', state).value, 'cd development/');
 assert.equal(completeCommand('cd security/p', state).value, 'cd security/pwnable/');
 assert.equal(completeCommand('cd development/e', state).value, 'cd development/embedded/');
-assert.equal(completeCommand('cat /development/embedded/tistory-147', state).value, 'cat /development/embedded/tistory-147.md ');
+assert.equal(completeCommand('cat /development/embedded/tistory-147', sample).value, 'cat /development/embedded/tistory-147.md ');
 assert(!completeCommand('cd security/',state).candidates.some(candidate=>candidate.includes('.md')));
 assert.equal(runCommand('tree /', state).lines.length, categories.length + 1);
 assert.equal(runCommand('tree /security', state).lines.length, categories.filter(c=>c.id.startsWith('security/')).length + 1);
 assert.throws(() => runCommand('tree /missing',state), /사용법/);
 runCommand('cd development/embedded', state);
 assert.equal(runCommand('pwd', state).lines[0].text, '/development/embedded');
-assert.equal(runCommand('cat tistory-147.md', state).read.url, '/posts/tistory/147/');
-assert.equal(runCommand('open tistory-147.md', state).location, '/posts/tistory/147/');
-assert.equal(runCommand('open tistory-147.md', state).mode, 'rich');
-assert.equal(runCommand('cat tistory-147.md', state).mode, 'text');
+runCommand('cd development/embedded', sample);
+assert.equal(runCommand('cat tistory-147.md', sample).read.url, '/posts/tistory/147/');
+assert.equal(runCommand('open tistory-147.md', sample).location, '/posts/tistory/147/');
+assert.equal(runCommand('open tistory-147.md', sample).mode, 'rich');
+assert.equal(runCommand('cat tistory-147.md', sample).mode, 'text');
 assert.equal(runCommand('about', state).read.url, '/about/');
 assert.equal(runCommand('cat /about.txt', state).read.url, '/about/');
-assert.match(runCommand('grep OP-TEE /development', state).lines[0].text, /^3개의/);
-assert.equal(runCommand('grep OP-TEE tistory-147.md', state).lines.length, 2);
+assert.match(runCommand('grep OP-TEE /development', sample).lines[0].text, /^1개의/);
+assert.equal(runCommand('grep OP-TEE tistory-147.md', sample).lines.length, 2);
 assert.match(runCommand('grep "no-such-query-9908"', state).lines[0].text, /^0개의/);
 runCommand('cd ..',state);
 assert.equal(state.cwd,'/development');

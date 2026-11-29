@@ -9,8 +9,8 @@ permalink: /search.json
     "url": {{ post.url | relative_url | jsonify }},
     "date": {{ post.date | date: "%Y-%m-%d" | jsonify }},
     {% assign category = site.data.categories | where: "id", post.category | first %}
-    "category": {{ category.label | jsonify }},
-    "categoryId": {{ post.category | jsonify }},
+    "category": {{ category.label | default: "" | jsonify }},
+    "categoryId": {{ post.category | default: "" | jsonify }},
     "originalCategory": {{ post.originalCategory | default: "" | jsonify }},
     "description": {{ post.description | default: "" | jsonify }},
     "text": {{ post.content | plain_text | jsonify }}

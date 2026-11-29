@@ -3,15 +3,16 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "npm run build && npm run preview:site",
-    "build": "bash scripts/quartz.sh build",
-    "preview:site": "bash scripts/quartz.sh preview",
-    "sync:blog": "bash scripts/quartz.sh export",
-    "check": "node scripts/check-quartz.mjs",
-    "check:jekyll": "bundle exec jekyll build && node scripts/check.mjs",
+    "dev": "bundle exec jekyll serve --host 127.0.0.1 --port 8080",
+    "build": "bundle exec jekyll build",
+    "sync:blog": "bash scripts/sync-blog.sh",
+    "check": "node scripts/check.mjs",
     "import:tistory": "node scripts/import-tistory.mjs"
   },
   "devDependencies": {
-    "cheerio": "^1.1.2"
+    "cheerio": "^1.1.2",
+    "js-yaml": "^4.3.2",
+    "remark-parse": "^11.0.0",
+    "unified": "^11.0.5"
   }
 }
