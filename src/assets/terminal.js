@@ -33,9 +33,9 @@ export function createFilesystem(posts, categories, profile = {}) {
   const directories = new Map(categories.map(category => [category.id, category.name]));
   const files = new Map();
   for (const post of posts) {
-    if (!directories.has(post.categoryId) || !post.url.startsWith('/posts/')) throw new Error('글 목록의 경로를 확인해 주세요.');
+    if ((post.categoryId && !directories.has(post.categoryId)) || !post.url.startsWith('/posts/')) throw new Error('글 목록의 경로를 확인해 주세요.');
     const name = post.url.replace(/^\/posts\//, '').replace(/\/$/, '').replaceAll('/', '-') + '.md';
-    const path = `/${post.categoryId}/${name}`;
+    const path = post.categoryId ? `/${post.categoryId}/${name}` : `/${name}`;
     if (files.has(path)) throw new Error(`중복된 글 경로: ${path}`);
     files.set(path, { ...post, name, path });
   }
@@ -75,7 +75,7 @@ export function completeCommand(line, state) {
     const prefixLength = parent === '/' ? 0 : parent.length;
     const names = childDirectories(parent, state).map(([id]) => id.slice(prefixLength) + '/');
     if (line.split(' ')[0] !== 'cd') {
-      for (const file of state.files.values()) if (file.path.slice(0, file.path.lastIndexOf('/')) === parent) names.push(file.name);
+      for (const file of state.files.values()) if (file.categoryId === parent.slice(1)) names.push(file.name);
       if (parent === '/') names.push(...[...state.documents.values()].map(file => file.name));
     }
     candidates = names.filter(name => name.startsWith(fragment)).map(name => token.slice(0, slash) + name);
@@ -124,7 +124,7 @@ export function runCommand(line, state) {
           lines.push({ text: `${id.slice(prefixLength)}/`, detail: `${name} · ${countPosts(id)}개의 기록`, command: `ls /${id}` });
         }
         if (target === '/') fileRows(state.documents.values());
-        else fileRows([...state.files.values()].filter(file => file.categoryId === target.slice(1)));
+        fileRows([...state.files.values()].filter(file => file.categoryId === target.slice(1)));
         if (!lines.length) say('이 디렉터리에는 아직 기록이 없습니다.', 'muted');
       }
       break;
@@ -154,7 +154,7 @@ export function runCommand(line, state) {
       if (args.length !== 1) throw new Error(`사용법: ${command} <파일 경로>`);
       const file = fileAt(path);
       say(file.title, 'heading');
-      if (file.date) say(`${file.date} · ${file.category}`, 'muted');
+      if (file.date) say([file.date, file.category].filter(Boolean).join(' · '), 'muted');
       if (command === 'cat') lines.push({ text: `open ${file.path}  ← 이미지·서식 포함`, command: `open ${file.path}` });
       return { read: file, mode: command === 'cat' ? 'text' : 'rich', lines, ...(command === 'open' ? { location: file.url } : {}) };
     }

@@ -1,17 +1,18 @@
-import { mkdtempSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync, copyFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
+import { createHash } from 'node:crypto';
+import { copyFileSync, existsSync, mkdtempSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { load as parseYaml, JSON_SCHEMA } from 'js-yaml';
 import path from 'node:path';
-import { pathToFileURL } from 'node:url';
+import remarkParse from 'remark-parse';
+import { unified } from 'unified';
 
-const [engine, vault] = process.argv.slice(2).map(arg => path.resolve(arg));
-const requireQuartz = createRequire(path.join(engine, 'package.json'));
-const { unified } = await import(pathToFileURL(requireQuartz.resolve('unified')));
-const { default: remarkParse } = await import(pathToFileURL(requireQuartz.resolve('remark-parse')));
-const { slugifyFilePath, slugHeading } = await import(pathToFileURL(path.join(engine, 'node_modules/@quartz-community/utils/dist/path.js')));
-const { load: parseYaml, JSON_SCHEMA } = requireQuartz('js-yaml');
+const vault = path.resolve(process.argv[2]);
 const markdown = unified().use(remarkParse);
 const blog = '40 Blog/';
-const attachments = '90 Attachments/Blog/';
+const attachments = '90 Attachments/';
+const legacyAttachments = attachments + 'Blog/';
+const postDirectory = 'src/_posts';
+const assetDirectory = 'src/assets/tistory';
+const originalFolders = /^(00 Inbox|10 Projects|20 Knowledge|30 Courses)\//;
 const extension = /\.(?:png|jpe?g|gif|webp|avif|svg|pdf|mp[34]|webm|wav)$/i;
 const wiki = /(!?)\[\[([^\n]*?)\]\](?!\])/g;
 const blockId = /(?:^|\s)\^([a-zA-Z0-9-]+)[ \t]*$/;
@@ -25,6 +26,44 @@ const sources = new Map();
 const assets = new Map();
 const picked = new Map();
 const ignoredLinks = new Set();
+const readJson = file => JSON.parse(readFileSync(file, 'utf8'));
+const { posts: formerPosts } = readJson('migration/report.json');
+const { posts: assignments } = readJson('migration/categories.json');
+const formerAssets = readJson('migration/assets.json');
+const formerByPath = new Map(formerPosts.map(post => [pathKey(assignments[post.id].vaultNote), post]));
+const formerBySource = new Map(formerPosts.map(post => [post.source, post]));
+const categories = readJson('src/_data/categories.json').sort((a, b) => b.vaultPath.length - a.vaultPath.length);
+const localDate = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Seoul' });
+
+function categoryFor(name) {
+  const relative = name.slice(blog.length);
+  return categories.find(category => relative.startsWith(category.vaultPath + '/'))?.id ?? '';
+}
+
+function destination(name, note) {
+  if (name === blog + 'about.md') return { permalink: '/about/' };
+  const category = categoryFor(name);
+  if (note.meta.type === 'index' || path.posix.basename(name) === 'index.md') {
+    return { permalink: category ? '/categories/' + category + '/' : '/' };
+  }
+  const sourceText = [note.body, sources.get(note.source)?.body].join('\n');
+  const credit = /^- \[Tistory 원문\]\((https:\/\/myinfosub\.tistory\.com\/\d+)\)[ \t]*$/m.exec(sourceText)?.[1];
+  const former = formerByPath.get(name) ?? formerBySource.get(credit);
+  if (former) {
+    return { former, category, permalink: former.local, file: former.date.slice(0, 10) + '-tistory-' + former.id + '.md' };
+  }
+  const fileDate = statSync(path.join(vault, files.get(name)));
+  const date = String(note.meta.created ?? localDate.format(fileDate.birthtimeMs > 0 ? fileDate.birthtime : fileDate.mtime));
+  const timestamp = new Date(date);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(timestamp.valueOf()) || timestamp.toISOString().slice(0, 10) !== date) {
+    throw new Error(name + ': created 날짜는 YYYY-MM-DD여야 합니다.');
+  }
+  const stem = path.posix.basename(name, '.md').toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, '-').replace(/^-|-$/g, '');
+  const slug = [...stem].slice(0, 48).join('') || 'note';
+  const id = createHash('sha256').update(name).digest('hex').slice(0, 12);
+  const permalink = '/posts/' + [category, slug + '-' + id].filter(Boolean).join('/') + '/';
+  return { category, date, permalink, file: date + '-obsidian-' + id + '.md' };
+}
 
 function scan(dir = '') {
   for (const entry of readdirSync(path.join(vault, dir), { withFileTypes: true })) {
@@ -71,16 +110,8 @@ function decode(value) {
   try { return decodeURIComponent(value); } catch { return value; }
 }
 
-function quartzLink(target) {
-  // Normalize once before Markdown encoding so Quartz resolves commas and folder notes correctly.
-  const suffix = target.endsWith('.md') ? '.md' : '';
-  return encodeURI(slugifyFilePath(target) + suffix);
-}
-
-function outputNote(name) {
-  // Preserve the old /about/ address as a directory page.
-  return name === blog + 'about.md' ? 'about/index.md' : name.slice(blog.length);
-}
+const encodePath = value => value.split('/').map(part => encodeURIComponent(part).replace(/[()]/g, char => char === '(' ? '%28' : '%29')).join('/');
+const headingId = value => value.toLowerCase().replace(/[^\p{L}\p{M}\p{N}\p{Pc}\- \t]/gu, '').replace(/[ \t]/g, '-');
 
 function visit(node, fn) {
   fn(node);
@@ -150,12 +181,18 @@ function selectSection(body, fragment, from) {
 }
 
 function assetLink(target, page) {
-  if (!target.startsWith(attachments) || !extension.test(target)) {
-    throw new Error(page + ': 첨부는 ' + attachments + ' 아래에 두세요: ' + target);
+  if ((!target.startsWith(attachments) && !target.startsWith(blog)) || !extension.test(target)) {
+    throw new Error(page + ': 첨부는 ' + attachments + ' 또는 ' + blog + ' 아래에 두세요: ' + target);
   }
-  const output = 'media/' + target.slice(attachments.length);
+  const legacy = target.startsWith(legacyAttachments);
+  const folder = legacy ? legacyAttachments : target.startsWith(attachments) ? attachments : blog;
+  const relative = target.slice(folder.length);
+  const output = legacy && Object.hasOwn(formerAssets, relative) ? formerAssets[relative] : relative;
+  if (!assets.has(target) && [...assets.values()].includes(output)) {
+    throw new Error(page + ': 첨부 주소가 겹칩니다: ' + output);
+  }
   assets.set(target, output);
-  return quartzLink(output);
+  return '/assets/tistory/' + encodePath(output);
 }
 
 function exportTarget(mention, fragment, label, embed, from, page) {
@@ -166,10 +203,12 @@ function exportTarget(mention, fragment, label, embed, from, page) {
       '[' + escapeLabel(label || path.posix.basename(target)) + '](' + url + (fragment ? '#' + encodeURIComponent(fragment) : '') + ')';
   }
   if (embed) {
-    if (target !== notes.get(page)?.source) {
-      throw new Error(page + ': 본문 임베드는 양방향 publish 링크로 지정한 원문만 사용할 수 있습니다: ' + mention);
+    const source = notes.get(page).source;
+    if (!target || !originalFolders.test(target) || (source && target !== source)) {
+      throw new Error(page + ': 공개본에서 원문으로 직접 연결한 노트만 불러올 수 있습니다: ' + mention);
     }
-    return '\n\n' + render(selectSection(removeComments(sources.get(target).body), fragment, target), target, page).trim() + '\n\n';
+    const original = sources.get(target) ?? readNote(target);
+    return '\n\n' + render(selectSection(removeComments(original.body), fragment, target), target, page).trim() + '\n\n';
   }
   const publicPage = notes.has(target) ? target : picked.get(target);
   const display = escapeLabel(label || path.posix.basename((mention || fragment).replace(/\.md$/, '')));
@@ -177,8 +216,9 @@ function exportTarget(mention, fragment, label, embed, from, page) {
     ignoredLinks.add(from + ' -> ' + mention);
     return display;
   }
-  const anchor = fragment ? '#' + encodeURI(slugHeading(fragment.split('#').at(-1))) : '';
-  const url = (!mention && publicPage === page ? '' : quartzLink(outputNote(publicPage))) + anchor;
+  const id = fragment.startsWith('^') ? fragment.slice(1) : headingId(fragment.split('#').at(-1));
+  const anchor = id ? '#' + encodeURIComponent(id) : '';
+  const url = (!mention && publicPage === page ? '' : encodePath(notes.get(publicPage).permalink)) + anchor;
   return '[' + display + '](' + url + ')';
 }
 
@@ -211,22 +251,23 @@ function render(body, from, page, allowEmbed = false) {
     const value = exportTarget(mention, fragments.join('#'), labels.join('|'), Boolean(match[1]), from, page);
     edits.push({ start, end, value });
   }
-  for (const match of body.matchAll(/(?:^[ \t]*|\s+)\^[a-zA-Z0-9-]+[ \t]*$/gm)) {
+  for (const match of body.matchAll(/(?:^[ \t]*|[ \t]+)\^([a-zA-Z0-9-]+)[ \t]*$/gm)) {
     if (protectedRanges.some(([a, b]) => match.index >= a && match.index < b)) continue;
-    edits.push({ start: match.index, end: match.index + match[0].length, value: '' });
+    edits.push({ start: match.index, end: match.index + match[0].length, value: '<span id="' + match[1] + '"></span>' });
   }
   return editsToText(body, edits);
 }
 
+readdirSync(path.join(vault, blog));
 scan();
 for (const name of [...files.keys()].sort()) {
   if (!name.startsWith(blog) || !name.endsWith('.md')) continue;
   const note = readNote(name);
-  if (note.meta.status !== 'complete') continue;
+  if (note.meta.status != null && note.meta.status !== 'complete') continue;
   notes.set(name, note);
   if (!note.meta.publish) continue;
   const source = linkedNote(note.meta.publish, name);
-  if (!/^(00 Inbox|10 Projects|20 Knowledge|30 Courses)\//.test(source)) {
+  if (!originalFolders.test(source)) {
     throw new Error(name + ': 원문은 Inbox·Projects·Knowledge·Courses에 있어야 합니다.');
   }
   const original = readNote(source);
@@ -236,43 +277,67 @@ for (const name of [...files.keys()].sort()) {
   picked.set(source, name);
   note.source = source;
 }
-if (!notes.has(blog + 'index.md')) throw new Error('40 Blog/index.md가 없거나 status가 complete가 아닙니다.');
-const slugs = new Set();
-for (const name of notes.keys()) {
-  const slug = quartzLink(outputNote(name));
-  if (slugs.has(slug)) throw new Error('Quartz 주소가 겹칩니다: ' + name);
-  slugs.add(slug);
+const urls = new Set();
+for (const [name, note] of notes) {
+  Object.assign(note, destination(name, note));
+  if (!note.file) continue;
+  if (urls.has(note.permalink)) throw new Error('같은 주소를 사용하는 공개 글이 있습니다: ' + name);
+  urls.add(note.permalink);
 }
 
-const output = path.resolve('content');
-const temporary = mkdtempSync(path.resolve('.cache', 'blog-export-'));
-const staged = path.join(temporary, 'content');
-function write(name, data) {
-  const file = path.join(staged, name);
+mkdirSync('.cache', { recursive: true });
+const lock = '.cache/blog-export.lock';
+mkdirSync(lock);
+const temporary = mkdtempSync(path.join(lock, 'snapshot-'));
+function prepare(name) {
+  const file = path.join(temporary, name);
   mkdirSync(path.dirname(file), { recursive: true });
-  if (data === undefined) return file;
-  writeFileSync(file, data);
+  return file;
 }
 
+let keepBackup = false;
 try {
+  for (const directory of [postDirectory, assetDirectory]) mkdirSync(path.join(temporary, directory), { recursive: true });
   for (const [name, note] of notes) {
+    if (!note.file) continue;
     const body = render(removeComments(note.body), name, name, true).trim();
-    const first = markdown.parse(body).children[0];
+    const nodes = markdown.parse(body).children;
+    const first = nodes[0];
     const title = first?.type === 'heading' && first.depth === 1 ? plain(first) : path.posix.basename(name, '.md');
     const article = first?.type === 'heading' && first.depth === 1 ? body.slice(offset(first)[1]).trimStart() : body;
-    const date = String(note.meta.created ?? '');
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new Error(name + ': created 날짜는 YYYY-MM-DD여야 합니다.');
-    write(outputNote(name), '---\ntitle: ' + JSON.stringify(title) + '\ndate: ' + JSON.stringify(date) + '\n---\n\n' + article + '\n');
+    const fields = {
+      title: note.former?.title ?? title,
+      date: note.former?.date ?? note.date,
+      category: note.category,
+      permalink: note.permalink,
+      description: plain(nodes.find(node => node.type === 'paragraph') ?? {}).replace(/\s+/g, ' ').trim().slice(0, 155),
+      ...(note.former ? { source: note.former.source, originalCategory: note.former.originalCategory } : {}),
+    };
+    const frontmatter = Object.entries(fields).map(([key, value]) => key + ': ' + JSON.stringify(value)).join('\n');
+    writeFileSync(prepare(path.join(postDirectory, note.file)), '---\n' + frontmatter + '\n---\n\n' + article + '\n');
   }
-  for (const [source, destination] of assets) copyFileSync(path.join(vault, files.get(source)), write(destination));
+  for (const [source, target] of assets) copyFileSync(path.join(vault, files.get(source)), prepare(path.join(assetDirectory, target)));
 
-  // Build a complete snapshot before replacing the previous one.
-  const backup = path.join(temporary, 'previous-content');
-  let moved = false;
-  try { renameSync(output, backup); moved = true; } catch (error) { if (error.code !== 'ENOENT') throw error; }
-  try { renameSync(staged, output); } catch (error) { if (moved) renameSync(backup, output); throw error; }
+  const moves = [postDirectory, assetDirectory].map((directory, index) => ({
+    directory, backup: path.join(temporary, 'previous-' + index), installed: false,
+  }));
+  try {
+    for (const move of moves) {
+      if (existsSync(move.directory)) renameSync(move.directory, move.backup);
+      renameSync(path.join(temporary, move.directory), move.directory);
+      move.installed = true;
+    }
+  } catch (error) {
+    keepBackup = true;
+    for (const move of moves.reverse()) {
+      if (move.installed) rmSync(move.directory, { recursive: true });
+      if (existsSync(move.backup)) renameSync(move.backup, move.directory);
+    }
+    keepBackup = false;
+    throw error;
+  }
 } finally {
-  rmSync(temporary, { recursive: true, force: true });
+  if (!keepBackup) rmSync(lock, { recursive: true, force: true });
 }
-console.log('Exported ' + notes.size + ' public notes and ' + assets.size + ' attachments to content/.');
+console.log('Exported ' + urls.size + ' posts and ' + assets.size + ' attachments for Jekyll.');
 if (ignoredLinks.size) console.log('Rendered ' + ignoredLinks.size + ' links without a public target as plain text.');

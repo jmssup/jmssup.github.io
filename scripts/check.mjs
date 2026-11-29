@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { readFile, readdir, stat } from 'node:fs/promises';
-import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { load } from 'cheerio';
+import { load as parseYaml, JSON_SCHEMA } from 'js-yaml';
 import { categoryFor } from './post-category.mjs';
 
 const root = path.resolve('_site');
@@ -42,34 +42,43 @@ assert.equal(migration.imported, migration.discovered, 'Some discovered posts we
 assert.equal(migration.errors.filter(e => e.type === 'post').length, 0, 'Failed article import');
 assert.equal(new Set(migration.posts.map(p => p.source)).size, migration.imported);
 const search = JSON.parse(await readFile('_site/search.json', 'utf8'));
-assert.equal(search.length, migration.imported);
 assert.equal(Object.keys(reviewed.posts).length, migration.imported);
-assert.deepEqual(topics.map(c => search.filter(p => p.categoryId === c.id || p.categoryId.startsWith(c.id + '/')).length), [19,52,24,13,28,3]);
 for (const post of migration.posts) {
   assert(categories.some(c => c.id === post.category));
   assert.equal(categoryFor(post.originalCategory, post.title, post.id), post.category, `Category review mismatch: ${post.id}`);
-  const source = await readFile(`src/_posts/${post.date.slice(0, 10)}-tistory-${post.id}.html`, 'utf8');
-  assert.equal(JSON.parse(source.match(/^category: (.*)$/m)[1]), post.category, `Source category mismatch: ${post.id}`);
-  const html = await readFile(path.join(root, post.local, 'index.html'), 'utf8');
-  assert(!signedCdnParameters.test(html), `Signed CDN credentials in post ${post.id}`);
+}
+const files = (await readdir('src/_posts').catch(error => {
+  if (error.code === 'ENOENT') return [];
+  throw error;
+})).filter(file => file.endsWith('.md'));
+assert.equal(search.length, files.length, 'Search must include every synced post');
+const byUrl = new Map(search.map(post => [decodeURI(post.url), post]));
+assert.equal(byUrl.size, search.length, 'Duplicate post URLs');
+for (const file of files) {
+  const source = await readFile(path.join('src/_posts', file), 'utf8');
+  const meta = parseYaml(source.split('---\n', 2)[1], { schema: JSON_SCHEMA });
+  assert.match(meta.permalink, /^\/posts\/.+\/$/);
+  const result = byUrl.get(meta.permalink);
+  assert(result && result.title === meta.title && typeof result.text === 'string', `Post missing from search: ${file}`);
+  const category = categories.find(c => c.id === meta.category);
+  assert(!meta.category || category, `Unknown category: ${meta.category}`);
+  assert.equal(result.categoryId, meta.category);
+  assert.equal(result.category, category?.label ?? '');
+  const html = await readFile(path.join(root, meta.permalink, 'index.html'), 'utf8');
+  assert(!signedCdnParameters.test(html), `Signed CDN credentials in post ${file}`);
   const page = load(html);
   const $ = load(page('template[data-document]').html() || '');
-  assert.equal($('.article-header h1').text(), post.title);
-  assert.equal(new Date($('.article-header time').attr('datetime')).toISOString(), new Date(post.date).toISOString());
-  assert.equal($('.tistory-content img').length, post.images, `Image count changed in ${post.id}`);
-  let originalText = $('.tistory-content').text();
-  assert.equal(createHash('sha256').update(originalText).digest('hex'), post.importedTextSha256, `Imported text changed in ${post.id}`);
-  for (const correction of [...(post.textCorrections || [])].reverse()) {
-    assert(originalText.includes(correction.to), `Missing recorded correction in ${post.id}`);
-    originalText = originalText.replaceAll(correction.to, correction.from);
+  assert.equal($('.article-header h1').text(), meta.title);
+  assert.equal($('.article-header time').attr('datetime')?.slice(0, 10), meta.date.slice(0, 10));
+  assert.equal($('.prose script,.prose iframe,.prose form').length, 0);
+  if (meta.source) {
+    const former = migration.posts.find(post => post.source === meta.source);
+    assert(former, `Unknown original source: ${meta.source}`);
+    assert.equal(meta.title, former.title);
+    assert.equal(meta.date, former.date);
+    assert.equal(meta.permalink, former.local);
+    assert.equal($('.article-header a').attr('href'), former.source);
   }
-  const textHash = createHash('sha256').update(originalText).digest('hex');
-  assert.equal(textHash, post.sourceTextSha256, `Body text changed in ${post.id}`);
-  assert.equal($('.tistory-content script,.tistory-content iframe,.tistory-content form').length, 0);
-  const result = search.find(item => item.url === post.local);
-  assert(result && result.title === post.title && result.text, `Post missing from search: ${post.id}`);
-  assert.equal(result.categoryId, post.category, `Search category mismatch: ${post.id}`);
-  assert.equal(result.category, categories.find(c => c.id === post.category).label);
 }
 for (const category of categories) {
   const $ = load(await readFile(`_site/categories/${category.id}/index.html`, 'utf8'));
@@ -111,7 +120,7 @@ for (const file of htmlFiles) {
 assert.deepEqual(missing, [], 'Broken internal links or missing local assets');
 assert.equal(load(await readFile('_site/feed.xml', 'utf8'), { xml: true })('feed entry').length, Math.min(30, search.length));
 assert.equal(load(await readFile('_site/sitemap.xml', 'utf8'), { xml: true })('url').length, search.length + categories.length + 2);
-console.log(`PASS: ${migration.imported} articles retain their titles, dates, body text and image counts, allowing recorded corrections.`);
+console.log(`PASS: ${search.length} synced articles, with original titles, dates and URLs retained for migrated posts.`);
 console.log(`PASS: ${topics.length} topics, ${categories.length} category directories, ${htmlFiles.length} CLI-only HTML pages, all internal links, local assets, search, Atom feed and sitemap.`);
 if (migration.errors.length) console.log(`NOTE: ${migration.errors.length} remote images returned errors during migration; see migration/README.md.`);
 await import('./check-terminal.mjs');
