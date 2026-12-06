@@ -2,20 +2,21 @@
 
 2026-11-26 기준 `40 Blog`의 주제별 목차·하위 폴더를 반영했습니다. 공개 노트가 불러오는 원문의 `Tistory 원문` 주소로 기존 글 139개를 모두 대조했습니다.
 
-이번 변경은 분류 메타데이터만 갱신합니다. 글 제목·작성일·본문·이미지·`/posts/tistory/번호/` 주소는 유지합니다. Vault 원문과 공개 노트는 수정하지 않습니다.
+2026-12-06에 컴퓨터 시스템 분류를 추가하고 공개 노트의 경로와 분류를 갱신했습니다. Tistory 글 주소는 기존 번호를 사용합니다.
 
 ## 주제별 목차
 
 | 분류 | 경로 | 글 수 |
 | --- | --- | ---: |
-| 컴퓨터과학 | `cs` | 19 |
+| 컴퓨터과학 | `cs` | 33 |
 | 컴퓨터과학 / 알고리즘 | `cs/algorithms` | 9 |
 | 컴퓨터과학 / 자료구조 | `cs/data-structures` | 6 |
 | 컴퓨터과학 / 컴파일러·계산이론 | `cs/compilers` | 3 |
 | 컴퓨터과학 / C 언어 | `cs/c` | 1 |
-| 보안 | `security` | 52 |
-| 보안 / 시스템 보안 | `security/system` | 15 |
-| 보안 / Pwnable | `security/pwnable` | 22 |
+| 컴퓨터과학 / 컴퓨터 시스템 | `cs/system` | 14 |
+| 보안 | `security` | 38 |
+| 보안 / 시스템 보안 | `security/system` | 2 |
+| 보안 / Pwnable | `security/pwnable` | 21 |
 | 보안 / Reversing | `security/reversing` | 3 |
 | 보안 / Fuzzing | `security/fuzzing` | 3 |
 | 보안 / 웹 보안 | `security/web` | 2 |
@@ -48,8 +49,8 @@
 | 5 | 해시 (Hash) | `cs/data-structures` | 40 Blog/CS/Data Structures/해시 (Hash).md |
 | 6 | 모델 성능 검증 | `ai/foundations` | 40 Blog/AI/Foundations/모델 성능 검증.md |
 | 7 | B-트리 및 2-3트리 | `cs/data-structures` | 40 Blog/CS/Data Structures/B-트리 및 2-3트리.md |
-| 8 | Android와 iOS 의 차이 | `security/system` | 40 Blog/Security/System/Android와 iOS 의 차이.md |
-| 9 | Android 운영체제에 대하여 | `security/system` | 40 Blog/Security/System/Android 운영체제에 대하여.md |
+| 8 | Android와 iOS 의 차이 | `cs/system` | 40 Blog/CS/System/Android와 iOS 의 차이.md |
+| 9 | Android 운영체제에 대하여 | `cs/system` | 40 Blog/CS/System/Android 운영체제에 대하여.md |
 | 10 | 모델 성능 향상 | `ai/foundations` | 40 Blog/AI/Foundations/모델 성능 향상.md |
 | 11 | 모델 파라미터와 하이퍼파라미터 | `ai/foundations` | 40 Blog/AI/Foundations/모델 파라미터와 하이퍼파라미터.md |
 | 12 | 우선순위 큐(Priority Queue) | `cs/data-structures` | 40 Blog/CS/Data Structures/우선순위 큐(Priority Queue).md |
@@ -58,7 +59,7 @@
 | 15 | 트리 및 이진 트리 | `cs/data-structures` | 40 Blog/CS/Data Structures/트리 및 이진 트리.md |
 | 16 | Union-find | `cs/algorithms` | 40 Blog/CS/Algorithms/Union-find.md |
 | 18 | BST 와 AVL 트리 | `cs/data-structures` | 40 Blog/CS/Data Structures/BST 와 AVL 트리.md |
-| 19 | 버퍼에 대하여 | `security/system` | 40 Blog/Security/System/버퍼에 대하여.md |
+| 19 | 버퍼에 대하여 | `cs/system` | 40 Blog/CS/System/버퍼에 대하여.md |
 | 20 | 튜링기계 | `cs/compilers` | 40 Blog/CS/Compilers/튜링기계.md |
 | 21 | C 정적배열과 sizeof 연산 | `cs/c` | 40 Blog/CS/C/C 정적배열과 sizeof 연산.md |
 | 22 | Flask 특징 | `development/web` | 40 Blog/Development/Web/Flask 특징.md |
@@ -70,7 +71,7 @@
 | 29 | 시큐어 코딩 | `security/fundamentals` | 40 Blog/Security/Fundamentals/시큐어 코딩.md |
 | 30 | 랭체인을 활용한 AI 챗봇 구현 (CO-WEEK 수업 내용) | `ai/foundations` | 40 Blog/AI/Foundations/랭체인을 활용한 AI 챗봇 구현 (CO-WEEK 수업 내용).md |
 | 31 | 암호학(crypto)이란 | `security/crypto` | 40 Blog/Security/Crypto/암호학(crypto)이란.md |
-| 32 | Linux 메모리 구조(memory layout) | `security/system` | 40 Blog/Security/System/Linux 메모리 구조(memory layout).md |
+| 32 | Linux 메모리 구조(memory layout) | `cs/system` | 40 Blog/CS/System/Linux 메모리 구조(memory layout).md |
 | 33 | 스위핑(Sweeping) | `cs/algorithms` | 40 Blog/CS/Algorithms/스위핑(Sweeping).md |
 | 34 | 좌표압축 | `cs/algorithms` | 40 Blog/CS/Algorithms/좌표압축.md |
 | 35 | pwntools | `security/pwnable` | 40 Blog/Security/Pwnable/pwntools.md |
@@ -79,12 +80,12 @@
 | 38 | 1회차 7/13 결과 | `study-logs/2025-summer` | 40 Blog/Study Logs/2025 Summer/2025 하계 모각코 · 1회차 7-13 결과.md |
 | 39 | shellcode | `security/pwnable` | 40 Blog/Security/Pwnable/shellcode.md |
 | 40 | 접근통제 및 인증 | `security/fundamentals` | 40 Blog/Security/Fundamentals/접근통제 및 인증.md |
-| 41 | 컴퓨터 구조 개요 | `security/system` | 40 Blog/Security/System/컴퓨터 구조 개요.md |
+| 41 | 컴퓨터 구조 개요 | `cs/system` | 40 Blog/CS/System/컴퓨터 구조 개요.md |
 | 42 | 2회차 7/20 목표 | `study-logs/2025-summer` | 40 Blog/Study Logs/2025 Summer/2025 하계 모각코 · 2회차 7-20 목표.md |
-| 43 | 명령어 집합 구조(ISA, Instruction Set Architecture) | `security/system` | 40 Blog/Security/System/명령어 집합 구조(ISA, Instruction Set Architecture).md |
+| 43 | 명령어 집합 구조(ISA, Instruction Set Architecture) | `cs/system` | 40 Blog/CS/System/명령어 집합 구조(ISA, Instruction Set Architecture).md |
 | 44 | 2회차 7/20 결과 | `study-logs/2025-summer` | 40 Blog/Study Logs/2025 Summer/2025 하계 모각코 · 2회차 7-20 결과.md |
 | 45 | 3회차 7/27 목표 | `study-logs/2025-summer` | 40 Blog/Study Logs/2025 Summer/2025 하계 모각코 · 3회차 7-27 목표.md |
-| 46 | 메모리(Memory) | `security/system` | 40 Blog/Security/System/메모리(Memory).md |
+| 46 | 메모리(Memory) | `cs/system` | 40 Blog/CS/System/메모리(Memory).md |
 | 47 | 3회차 7/27 결과 | `study-logs/2025-summer` | 40 Blog/Study Logs/2025 Summer/2025 하계 모각코 · 3회차 7-27 결과.md |
 | 48 | 전이학습 | `ai/foundations` | 40 Blog/AI/Foundations/전이학습.md |
 | 49 | return address overwrite | `security/pwnable` | 40 Blog/Security/Pwnable/return address overwrite.md |
@@ -92,7 +93,7 @@
 | 51 | 4회차 8/3 결과 | `study-logs/2025-summer` | 40 Blog/Study Logs/2025 Summer/2025 하계 모각코 · 4회차 8-3 결과.md |
 | 52 | 2025.08.03 | `cs/algorithms` | 40 Blog/CS/Algorithms/2025.08.03.md |
 | 53 | 5회차 8/10 목표 | `study-logs/2025-summer` | 40 Blog/Study Logs/2025 Summer/2025 하계 모각코 · 5회차 8-10 목표.md |
-| 54 | 운영체제 개요 | `security/system` | 40 Blog/Security/System/운영체제 개요.md |
+| 54 | 운영체제 개요 | `cs/system` | 40 Blog/CS/System/운영체제 개요.md |
 | 55 | 5회차 8/10 결과 | `study-logs/2025-summer` | 40 Blog/Study Logs/2025 Summer/2025 하계 모각코 · 5회차 8-10 결과.md |
 | 56 | 6회차 8/17 목표 | `study-logs/2025-summer` | 40 Blog/Study Logs/2025 Summer/2025 하계 모각코 · 6회차 8-17 목표.md |
 | 57 | SOP (Same Origin Policy) | `security/web` | 40 Blog/Security/Web/SOP (Same Origin Policy).md |
@@ -100,10 +101,10 @@
 | 59 | 최종 회고 | `study-logs/2025-summer` | 40 Blog/Study Logs/2025 Summer/2025 하계 모각코 · 최종 회고.md |
 | 60 | 그래프 (Graph) | `cs/data-structures` | 40 Blog/CS/Data Structures/그래프 (Graph).md |
 | 61 | DFS와 BFS | `cs/algorithms` | 40 Blog/CS/Algorithms/DFS와 BFS.md |
-| 62 | 컴퓨터 시스템 | `security/system` | 40 Blog/Security/System/컴퓨터 시스템.md |
-| 63 | 정수의 표현 | `security/system` | 40 Blog/Security/System/정수의 표현.md |
-| 64 | Instruction(shift, if-else, loop) | `security/system` | 40 Blog/Security/System/Instruction(shift, if-else, loop).md |
-| 65 | 프로세스에 대한 제어, 프로그래밍적 구조 | `security/system` | 40 Blog/Security/System/프로세스에 대한 제어, 프로그래밍적 구조.md |
+| 62 | 컴퓨터 시스템 | `cs/system` | 40 Blog/CS/System/컴퓨터 시스템.md |
+| 63 | 정수의 표현 | `cs/system` | 40 Blog/CS/System/정수의 표현.md |
+| 64 | Instruction(shift, if-else, loop) | `cs/system` | 40 Blog/CS/System/Instruction(shift, if-else, loop).md |
+| 65 | 프로세스에 대한 제어, 프로그래밍적 구조 | `cs/system` | 40 Blog/CS/System/프로세스에 대한 제어, 프로그래밍적 구조.md |
 | 66 | C언어에서의 FSB | `security/pwnable` | 40 Blog/Security/Pwnable/C언어에서의 FSB.md |
 | 67 | 최초 계획 | `study-logs/2025-winter` | 40 Blog/Study Logs/2025 Winter/2025 동계 모각코 · 최초 계획.md |
 | 68 | 세그먼트 트리(Segment Tree) | `cs/algorithms` | 40 Blog/CS/Algorithms/세그먼트 트리(Segment Tree).md |
@@ -124,7 +125,7 @@
 | 84 | [Dreamhack] rev-basic-4 | `security/reversing` | 40 Blog/Security/Reversing/Dreamhack - rev-basic-4.md |
 | 85 | [Dreamhack] rev-basic-5 | `security/reversing` | 40 Blog/Security/Reversing/Dreamhack - rev-basic-5.md |
 | 86 | [Dreamhack] basic_exploitation_002 | `security/pwnable` | 40 Blog/Security/Pwnable/Dreamhack - basic_exploitation_002.md |
-| 87 | meltdown에 대하여... | `security/pwnable` | 40 Blog/Security/Pwnable/meltdown에 대하여.md |
+| 87 | meltdown에 대하여... | `security/system` | 40 Blog/Security/System/meltdown에 대하여.md |
 | 88 | [Fuzzing101] Exercise 1 (CVE-2019-13288) | `security/fuzzing` | 40 Blog/Security/Fuzzing/Fuzzing101 - Exercise 1 (CVE-2019-13288).md |
 | 89 | 안쓰는 노트북 서버로 만들기 | `troubleshooting` | 40 Blog/Troubleshooting/안쓰는 노트북 서버로 만들기.md |
 | 90 | mac에서 x86-64 파일 분석하기 | `security/reversing` | 40 Blog/Security/Reversing/mac에서 x86-64 파일 분석하기.md |
@@ -142,7 +143,7 @@
 | 102 | Stack Pivoting | `security/pwnable` | 40 Blog/Security/Pwnable/Stack Pivoting.md |
 | 103 | [Dreamhack] raone | `security/pwnable` | 40 Blog/Security/Pwnable/Dreamhack - raone.md |
 | 104 | [Dreamhack] Overwrite _rtld_global | `security/pwnable` | 40 Blog/Security/Pwnable/Dreamhack - Overwrite _rtld_global.md |
-| 105 | M:N 스레드 스케줄링을 알게 되고 생긴 질문 정리 | `security/system` | 40 Blog/Security/System/M-N 스레드 스케줄링을 알게 되고 생긴 질문 정리.md |
+| 105 | M:N 스레드 스케줄링을 알게 되고 생긴 질문 정리 | `cs/system` | 40 Blog/CS/System/M-N 스레드 스케줄링을 알게 되고 생긴 질문 정리.md |
 | 107 | Remote-SSH 환경의 확장 설치 위치 문제로 인한 Pylance 자동 완성 실패 | `troubleshooting` | 40 Blog/Troubleshooting/Remote-SSH 환경의 확장 설치 위치 문제로 인한 Pylance 자동 완성 실패.md |
 | 110 | [Dreamhack] Cat Jump | `security/pwnable` | 40 Blog/Security/Pwnable/Dreamhack - Cat Jump.md |
 | 111 | [Dreamhack] Cherry | `security/pwnable` | 40 Blog/Security/Pwnable/Dreamhack - Cherry.md |
@@ -155,7 +156,7 @@
 | 118 | 계획 | `study-logs/2026-summer` | 40 Blog/Study Logs/2026 Summer/2026 하계 모각코 · 계획.md |
 | 119 | 1회차 | `study-logs/2026-summer` | 40 Blog/Study Logs/2026 Summer/2026 하계 모각코 · 1회차.md |
 | 120 | 2회차 | `study-logs/2026-summer` | 40 Blog/Study Logs/2026 Summer/2026 하계 모각코 · 2회차.md |
-| 121 | aarch64(arm64) 의 stack 구조 특징 | `security/system` | 40 Blog/Security/System/aarch64(arm64) 의 stack 구조 특징.md |
+| 121 | aarch64(arm64) 의 stack 구조 특징 | `cs/system` | 40 Blog/CS/System/aarch64(arm64) 의 stack 구조 특징.md |
 | 122 | 3회차 | `study-logs/2026-summer` | 40 Blog/Study Logs/2026 Summer/2026 하계 모각코 · 3회차.md |
 | 123 | %Temp% | `security/system` | 40 Blog/Security/System/%Temp%.md |
 | 124 | Merkle Tree | `security/blockchain` | 40 Blog/Security/Blockchain/Merkle Tree.md |
