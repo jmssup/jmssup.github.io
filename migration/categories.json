@@ -1,8 +1,8 @@
 {
-  "reviewedAt": "2026-11-26",
+  "reviewedAt": "2026-12-06",
   "reference": "Vault 40 Blog의 폴더와 주제별 목차",
   "policy": {
-    "cs": "알고리즘, 자료구조, 컴파일러와 언어의 기초를 정리합니다.",
+    "cs": "알고리즘, 자료구조, 컴파일러, 언어, 운영체제와 컴퓨터 구조의 기초를 정리합니다.",
     "security": "시스템 보안부터 워게임 풀이, 퍼징과 암호학까지 실습하며 기록합니다.",
     "development": "Rust 학습과 웹·시스템·임베디드 개발 과정을 기록합니다.",
     "ai": "머신러닝의 기초와 생성 모델, Diffusion을 공부합니다.",
@@ -46,14 +46,14 @@
       "reason": "컴퓨터과학 / 자료구조 — Vault Blog 목차와 동일한 분류"
     },
     "8": {
-      "category": "security/system",
-      "vaultNote": "40 Blog/Security/System/Android와 iOS 의 차이.md",
-      "reason": "보안 / 시스템 보안 — Vault Blog 목차와 동일한 분류"
+      "category": "cs/system",
+      "vaultNote": "40 Blog/CS/System/Android와 iOS 의 차이.md",
+      "reason": "컴퓨터과학 / 컴퓨터 시스템 — Vault Blog 목차와 동일한 분류"
     },
     "9": {
-      "category": "security/system",
-      "vaultNote": "40 Blog/Security/System/Android 운영체제에 대하여.md",
-      "reason": "보안 / 시스템 보안 — Vault Blog 목차와 동일한 분류"
+      "category": "cs/system",
+      "vaultNote": "40 Blog/CS/System/Android 운영체제에 대하여.md",
+      "reason": "컴퓨터과학 / 컴퓨터 시스템 — Vault Blog 목차와 동일한 분류"
     },
     "10": {
       "category": "ai/foundations",
@@ -96,9 +96,9 @@
       "reason": "컴퓨터과학 / 자료구조 — Vault Blog 목차와 동일한 분류"
     },
     "19": {
-      "category": "security/system",
-      "vaultNote": "40 Blog/Security/System/버퍼에 대하여.md",
-      "reason": "보안 / 시스템 보안 — Vault Blog 목차와 동일한 분류"
+      "category": "cs/system",
+      "vaultNote": "40 Blog/CS/System/버퍼에 대하여.md",
+      "reason": "컴퓨터과학 / 컴퓨터 시스템 — Vault Blog 목차와 동일한 분류"
     },
     "20": {
       "category": "cs/compilers",
@@ -156,9 +156,9 @@
       "reason": "보안 / 암호학 — Vault Blog 목차와 동일한 분류"
     },
     "32": {
-      "category": "security/system",
-      "vaultNote": "40 Blog/Security/System/Linux 메모리 구조(memory layout).md",
-      "reason": "보안 / 시스템 보안 — Vault Blog 목차와 동일한 분류"
+      "category": "cs/system",
+      "vaultNote": "40 Blog/CS/System/Linux 메모리 구조(memory layout).md",
+      "reason": "컴퓨터과학 / 컴퓨터 시스템 — Vault Blog 목차와 동일한 분류"
     },
     "33": {
       "category": "cs/algorithms",
@@ -201,9 +201,9 @@
       "reason": "보안 / 보안 기초 — Vault Blog 목차와 동일한 분류"
     },
     "41": {
-      "category": "security/system",
-      "vaultNote": "40 Blog/Security/System/컴퓨터 구조 개요.md",
-      "reason": "보안 / 시스템 보안 — Vault Blog 목차와 동일한 분류"
+      "category": "cs/system",
+      "vaultNote": "40 Blog/CS/System/컴퓨터 구조 개요.md",
+      "reason": "컴퓨터과학 / 컴퓨터 시스템 — Vault Blog 목차와 동일한 분류"
     },
     "42": {
       "category": "study-logs/2025-summer",
@@ -211,9 +211,9 @@
       "reason": "모각코 / 2025 하계 모각코 — Vault Blog 목차와 동일한 분류"
     },
     "43": {
-      "category": "security/system",
-      "vaultNote": "40 Blog/Security/System/명령어 집합 구조(ISA, Instruction Set Architecture).md",
-      "reason": "보안 / 시스템 보안 — Vault Blog 목차와 동일한 분류"
+      "category": "cs/system",
+      "vaultNote": "40 Blog/CS/System/명령어 집합 구조(ISA, Instruction Set Architecture).md",
+      "reason": "컴퓨터과학 / 컴퓨터 시스템 — Vault Blog 목차와 동일한 분류"
     },
     "44": {
       "category": "study-logs/2025-summer",
@@ -226,9 +226,9 @@
       "reason": "모각코 / 2025 하계 모각코 — Vault Blog 목차와 동일한 분류"
     },
     "46": {
-      "category": "security/system",
-      "vaultNote": "40 Blog/Security/System/메모리(Memory).md",
-      "reason": "보안 / 시스템 보안 — Vault Blog 목차와 동일한 분류"
+      "category": "cs/system",
+      "vaultNote": "40 Blog/CS/System/메모리(Memory).md",
+      "reason": "컴퓨터과학 / 컴퓨터 시스템 — Vault Blog 목차와 동일한 분류"
     },
     "47": {
       "category": "study-logs/2025-summer",
@@ -266,9 +266,9 @@
       "reason": "모각코 / 2025 하계 모각코 — Vault Blog 목차와 동일한 분류"
     },
     "54": {
-      "category": "security/system",
-      "vaultNote": "40 Blog/Security/System/운영체제 개요.md",
-      "reason": "보안 / 시스템 보안 — Vault Blog 목차와 동일한 분류"
+      "category": "cs/system",
+      "vaultNote": "40 Blog/CS/System/운영체제 개요.md",
+      "reason": "컴퓨터과학 / 컴퓨터 시스템 — Vault Blog 목차와 동일한 분류"
     },
     "55": {
       "category": "study-logs/2025-summer",
@@ -306,24 +306,24 @@
       "reason": "컴퓨터과학 / 알고리즘 — Vault Blog 목차와 동일한 분류"
     },
     "62": {
-      "category": "security/system",
-      "vaultNote": "40 Blog/Security/System/컴퓨터 시스템.md",
-      "reason": "보안 / 시스템 보안 — Vault Blog 목차와 동일한 분류"
+      "category": "cs/system",
+      "vaultNote": "40 Blog/CS/System/컴퓨터 시스템.md",
+      "reason": "컴퓨터과학 / 컴퓨터 시스템 — Vault Blog 목차와 동일한 분류"
     },
     "63": {
-      "category": "security/system",
-      "vaultNote": "40 Blog/Security/System/정수의 표현.md",
-      "reason": "보안 / 시스템 보안 — Vault Blog 목차와 동일한 분류"
+      "category": "cs/system",
+      "vaultNote": "40 Blog/CS/System/정수의 표현.md",
+      "reason": "컴퓨터과학 / 컴퓨터 시스템 — Vault Blog 목차와 동일한 분류"
     },
     "64": {
-      "category": "security/system",
-      "vaultNote": "40 Blog/Security/System/Instruction(shift, if-else, loop).md",
-      "reason": "보안 / 시스템 보안 — Vault Blog 목차와 동일한 분류"
+      "category": "cs/system",
+      "vaultNote": "40 Blog/CS/System/Instruction(shift, if-else, loop).md",
+      "reason": "컴퓨터과학 / 컴퓨터 시스템 — Vault Blog 목차와 동일한 분류"
     },
     "65": {
-      "category": "security/system",
-      "vaultNote": "40 Blog/Security/System/프로세스에 대한 제어, 프로그래밍적 구조.md",
-      "reason": "보안 / 시스템 보안 — Vault Blog 목차와 동일한 분류"
+      "category": "cs/system",
+      "vaultNote": "40 Blog/CS/System/프로세스에 대한 제어, 프로그래밍적 구조.md",
+      "reason": "컴퓨터과학 / 컴퓨터 시스템 — Vault Blog 목차와 동일한 분류"
     },
     "66": {
       "category": "security/pwnable",
@@ -426,9 +426,9 @@
       "reason": "보안 / Pwnable — Vault Blog 목차와 동일한 분류"
     },
     "87": {
-      "category": "security/pwnable",
-      "vaultNote": "40 Blog/Security/Pwnable/meltdown에 대하여.md",
-      "reason": "보안 / Pwnable — Vault Blog 목차와 동일한 분류"
+      "category": "security/system",
+      "vaultNote": "40 Blog/Security/System/meltdown에 대하여.md",
+      "reason": "보안 / 시스템 보안 — Vault Blog 목차와 동일한 분류"
     },
     "88": {
       "category": "security/fuzzing",
@@ -516,9 +516,9 @@
       "reason": "보안 / Pwnable — Vault Blog 목차와 동일한 분류"
     },
     "105": {
-      "category": "security/system",
-      "vaultNote": "40 Blog/Security/System/M-N 스레드 스케줄링을 알게 되고 생긴 질문 정리.md",
-      "reason": "보안 / 시스템 보안 — Vault Blog 목차와 동일한 분류"
+      "category": "cs/system",
+      "vaultNote": "40 Blog/CS/System/M-N 스레드 스케줄링을 알게 되고 생긴 질문 정리.md",
+      "reason": "컴퓨터과학 / 컴퓨터 시스템 — Vault Blog 목차와 동일한 분류"
     },
     "107": {
       "category": "troubleshooting",
@@ -581,9 +581,9 @@
       "reason": "모각코 / 2026 하계 모각코 — Vault Blog 목차와 동일한 분류"
     },
     "121": {
-      "category": "security/system",
-      "vaultNote": "40 Blog/Security/System/aarch64(arm64) 의 stack 구조 특징.md",
-      "reason": "보안 / 시스템 보안 — Vault Blog 목차와 동일한 분류"
+      "category": "cs/system",
+      "vaultNote": "40 Blog/CS/System/aarch64(arm64) 의 stack 구조 특징.md",
+      "reason": "컴퓨터과학 / 컴퓨터 시스템 — Vault Blog 목차와 동일한 분류"
     },
     "122": {
       "category": "study-logs/2026-summer",

@@ -4,7 +4,7 @@
     "name": "컴퓨터과학",
     "label": "컴퓨터과학",
     "vaultPath": "CS",
-    "description": "알고리즘, 자료구조, 컴파일러와 언어의 기초를 정리합니다."
+    "description": "알고리즘, 자료구조, 컴파일러, 언어, 운영체제와 컴퓨터 구조의 기초를 정리합니다."
   },
   {
     "id": "cs/algorithms",
@@ -29,6 +29,12 @@
     "name": "C 언어",
     "label": "컴퓨터과학 / C 언어",
     "vaultPath": "CS/C"
+  },
+  {
+    "id": "cs/system",
+    "name": "컴퓨터 시스템",
+    "label": "컴퓨터과학 / 컴퓨터 시스템",
+    "vaultPath": "CS/System"
   },
   {
     "id": "security",
