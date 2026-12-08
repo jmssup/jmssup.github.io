@@ -57,6 +57,8 @@ assert.equal(byUrl.size, search.length, 'Duplicate post URLs');
 for (const file of files) {
   const source = await readFile(path.join('src/_posts', file), 'utf8');
   const meta = parseYaml(source.split('---\n', 2)[1], { schema: JSON_SCHEMA });
+  assert.equal(typeof meta.title, 'string');
+  assert(meta.title.trim(), `Missing post title: ${file}`);
   assert.match(meta.permalink, /^\/posts\/.+\/$/);
   const result = byUrl.get(meta.permalink);
   assert(result && result.title === meta.title && typeof result.text === 'string', `Post missing from search: ${file}`);
@@ -74,7 +76,6 @@ for (const file of files) {
   if (meta.source) {
     const former = migration.posts.find(post => post.source === meta.source);
     assert(former, `Unknown original source: ${meta.source}`);
-    assert.equal(meta.title, former.title);
     assert.equal(meta.date, former.date);
     assert.equal(meta.permalink, former.local);
     assert.equal($('.article-header a').attr('href'), former.source);
@@ -120,7 +121,8 @@ for (const file of htmlFiles) {
 assert.deepEqual(missing, [], 'Broken internal links or missing local assets');
 assert.equal(load(await readFile('_site/feed.xml', 'utf8'), { xml: true })('feed entry').length, Math.min(30, search.length));
 assert.equal(load(await readFile('_site/sitemap.xml', 'utf8'), { xml: true })('url').length, search.length + categories.length + 2);
-console.log(`PASS: ${search.length} synced articles, with original titles, dates and URLs retained for migrated posts.`);
+console.log(`PASS: ${search.length} synced articles, with current titles and original dates and URLs retained for migrated posts.`);
 console.log(`PASS: ${topics.length} topics, ${categories.length} category directories, ${htmlFiles.length} CLI-only HTML pages, all internal links, local assets, search, Atom feed and sitemap.`);
 if (migration.errors.length) console.log(`NOTE: ${migration.errors.length} remote images returned errors during migration; see migration/README.md.`);
 await import('./check-terminal.mjs');
+await import('./check-export-titles.mjs');
