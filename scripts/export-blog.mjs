@@ -300,13 +300,15 @@ try {
   for (const directory of [postDirectory, assetDirectory]) mkdirSync(path.join(temporary, directory), { recursive: true });
   for (const [name, note] of notes) {
     if (!note.file) continue;
-    const body = render(removeComments(note.body), name, name, true).trim();
+    const publicBody = removeComments(note.body);
+    const publicFirst = markdown.parse(publicBody).children[0];
+    const body = render(publicBody, name, name, true).trim();
     const nodes = markdown.parse(body).children;
     const first = nodes[0];
     const title = first?.type === 'heading' && first.depth === 1 ? plain(first) : path.posix.basename(name, '.md');
     const article = first?.type === 'heading' && first.depth === 1 ? body.slice(offset(first)[1]).trimStart() : body;
     const fields = {
-      title: note.former?.title ?? title,
+      title: publicFirst?.type === 'heading' && publicFirst.depth === 1 ? title : note.former?.title ?? title,
       date: note.former?.date ?? note.date,
       category: note.category,
       permalink: note.permalink,
